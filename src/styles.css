@@ -1,0 +1,83 @@
+.logo.vite:hover {
+  filter: drop-shadow(0 0 2em #747bff);
+}
+
+.logo.typescript:hover {
+  filter: drop-shadow(0 0 2em #2d79c7);
+}
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #20243a;
+  background: #edf0f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body { margin: 0; min-width: 700px; min-height: 500px; overflow: hidden; }
+button { font: inherit; }
+.hidden { display: none !important; }
+
+.workspace { height: 100vh; display: grid; grid-template-rows: 68px minmax(0, 1fr); }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; background: #171b2e; color: #fff;
+  border-bottom: 1px solid #292f48;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 10px; background: #7667f6;
+}
+.primary-button {
+  border: 0; border-radius: 9px; padding: 10px 15px;
+  background: #7667f6; color: #fff; font-weight: 700; cursor: pointer;
+}
+.primary-button:hover { background: #6959ed; }
+
+.browser { min-height: 0; display: grid; grid-template-columns: minmax(260px, 42%) 1fr; }
+.tree-panel, .details-panel { min-height: 0; }
+.tree-panel { background: #f9fafc; border-right: 1px solid #dde2ec; }
+.details-panel { background: #fff; padding: 36px 40px; overflow: auto; }
+.panel-heading { height: 82px; padding: 18px 20px 14px; border-bottom: 1px solid #e7eaf1; }
+.panel-heading h1 { margin: 0; font-size: 16px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eyebrow { margin: 0 0 5px; color: #8b93a7; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+
+.folder-tree { height: calc(100% - 82px); overflow: auto; padding: 8px 10px 18px; }
+.empty-state, .summary-empty { height: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #979fb1; text-align: center; }
+.empty-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #eef0f6; color: #798197; font-size: 20px; }
+.empty-icon.large { width: 70px; height: 70px; border-radius: 18px; font-size: 30px; }
+.empty-state p { margin: 14px 0 0; font-size: 13px; }
+
+.tree-row {
+  min-height: 34px; display: flex; align-items: center; gap: 7px;
+  border-radius: 7px; padding-right: 8px; cursor: pointer; color: #3e465b;
+  user-select: none;
+}
+.tree-row:hover { background: #edf0f7; }
+.tree-row.selected { background: #e8e5ff; color: #4f43bd; }
+.tree-toggle { width: 18px; height: 28px; border: 0; background: transparent; color: #969daf; cursor: pointer; font-size: 16px; padding: 0; }
+.tree-icon { width: 18px; text-align: center; font-size: 14px; }
+.folder-icon { color: #7667f6; }
+.file-icon { color: #9da5b7; }
+.tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.tree-children { position: relative; }
+
+.summary-empty h2 { margin: 18px 0 8px; color: #50596f; font-size: 20px; }
+.summary-empty p { margin: 0; }
+.summary-content h2 { margin: 8px 0 28px; font-size: 26px; word-break: break-word; }
+.summary-kind { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid #e4e7ef; border-radius: 12px; }
+.summary-kind .file-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px; background: #f1efff; color: #6657d7; font-size: 12px; font-weight: 800; }
+.summary-kind strong, .summary-kind small { display: block; }
+.summary-kind small { margin-top: 4px; color: #969daf; }
+.properties { margin: 24px 0 0; border-top: 1px solid #edf0f5; }
+.properties div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 18px; padding: 16px 0; border-bottom: 1px solid #edf0f5; }
+.properties dt { color: #8a92a4; font-size: 13px; }
+.properties dd { margin: 0; color: #454c60; font-size: 13px; overflow-wrap: anywhere; }
+
+@media (max-width: 850px) {
+  .browser { grid-template-columns: 55% 45%; }
+  .details-panel { padding: 28px 24px; }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Organizer</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="workspace">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">F</span><strong>File Organizer</strong></div>
+        <button id="select-folder" class="primary-button" type="button">Select folder</button>
+      </header>
+
+      <section class="browser">
+        <aside class="tree-panel" aria-label="Folder tree">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Explorer</p>
+              <h1 id="root-name">No folder selected</h1>
+            </div>
+          </div>
+          <div id="folder-tree" class="folder-tree">
+            <div class="empty-state">
+              <span class="empty-icon">▱</span>
+              <p>Select a folder to browse its structure.</p>
+            </div>
+          </div>
+        </aside>
+
+        <section class="details-panel" aria-label="File summary">
+          <div id="summary-empty" class="summary-empty">
+            <span class="empty-icon large">↗</span>
+            <h2>No item selected</h2>
+            <p>Choose a file or folder to see its details.</p>
+          </div>
+
+          <div id="summary-content" class="summary-content hidden">
+            <p class="eyebrow">Selected item</p>
+            <h2 id="summary-name"></h2>
+            <div class="summary-kind">
+              <span id="summary-icon" class="file-icon">F</span>
+              <div><strong id="summary-type"></strong><small id="summary-extension"></small></div>
+            </div>
+            <dl class="properties">
+              <div><dt>Location</dt><dd id="summary-path"></dd></div>
+              <div><dt>Size</dt><dd id="summary-size"></dd></div>
+              <div><dt>Kind</dt><dd id="summary-kind"></dd></div>
+              <div><dt>Modified</dt><dd id="summary-modified"></dd></div>
+            </dl>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
