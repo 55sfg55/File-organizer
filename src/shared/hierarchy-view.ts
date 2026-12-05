@@ -25,6 +25,7 @@ export function renderHierarchyViews(
   onSelect?: SelectHandler,
   initialSelectedId: string | null = null,
   onDoubleSelect?: SelectHandler,
+  afterRender?: () => void,
 ): void {
   let selectedId = initialSelectedId;
 
@@ -37,6 +38,7 @@ export function renderHierarchyViews(
       treeRoot.replaceChildren(createTreeNode(root));
     }
     selectRenderedNode(selectedId);
+    afterRender?.();
   };
 
   const select = (node: HierarchyNode): void => {

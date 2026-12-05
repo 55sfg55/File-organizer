@@ -35,6 +35,10 @@
             </button>
             <ul id="map-selector-options" class="map-selector-options" role="listbox" aria-label="Available maps" hidden></ul>
           </div>
+          <div class="hierarchy-search" role="search" aria-label="Search map hierarchy">
+            <input id="map-search-input" type="search" placeholder="Search selected node" aria-label="Search selected map node and children" />
+            <button id="map-search-refresh" class="hierarchy-search-refresh" type="button" aria-label="Refresh map search root" title="Refresh search root">Refresh</button>
+          </div>
         </div>
       </section>
 
@@ -46,7 +50,9 @@
                 <div>
                   <p class="eyebrow">Current folder</p>
                   <h2 id="root-name">No folder selected</h2>
+                  <p id="abstraction-selection-result" class="selection-result" role="status" hidden></p>
                 </div>
+                <button id="prepare-abstractions" class="secondary-button" type="button" disabled>Choose for abstractions</button>
               </div>
               <div id="filesystem-canvas" class="filesystem-canvas">
                 <div class="canvas-controls" role="group" aria-label="Canvas controls">
@@ -69,6 +75,47 @@
                   <p>Select a folder to browse its structure.</p>
                 </div>
               </div>
+              <section id="abstraction-selection-workspace" class="selection-workspace hidden" aria-label="Select folders and files to convert">
+                <header class="selection-workspace-header">
+                  <div>
+                    <p class="eyebrow">Temporary selection</p>
+                    <h2>Select folders and files to convert</h2>
+                    <p>Choose a parent to include its descendants, or stop at a folder to exclude its descendants unless you add a nested parent.</p>
+                  </div>
+                  <div class="selection-workspace-actions">
+                    <button id="cancel-abstraction-selection" class="secondary-button" type="button">Back</button>
+                    <button id="keep-abstraction-selection" class="primary-button" type="button" disabled>Add selected to abstractions</button>
+                  </div>
+                </header>
+                <p class="selection-workspace-note">Adding creates in-memory abstraction records and filesystem connections; nothing is written to disk.</p>
+                <div id="selection-view-switch" class="view-switch selection-view-switch" role="group" aria-label="Selection view">
+                  <button class="selection-view-option active" type="button" data-selection-view="regular" aria-pressed="true">Regular tree</button>
+                  <button class="selection-view-option" type="button" data-selection-view="canvas" aria-pressed="false">Canvas</button>
+                </div>
+                <p id="selection-status" class="selection-status" role="status">No folders or files selected.</p>
+                <p id="selection-warning" class="selection-warning" role="alert" hidden></p>
+                <dialog id="selection-add-confirmation" class="selection-confirmation" aria-labelledby="selection-confirmation-title">
+                  <h2 id="selection-confirmation-title">Are you sure?</h2>
+                  <p id="selection-confirmation-message"></p>
+                  <div class="selection-confirmation-actions">
+                    <button id="cancel-selection-confirmation" class="secondary-button" type="button">Review selection</button>
+                    <button id="confirm-selection-add" class="primary-button" type="button">Add anyway</button>
+                  </div>
+                </dialog>
+                <div id="selection-tree-pane" class="selection-tree-pane">
+                  <div id="selection-tree" class="selection-tree" role="tree" aria-label="Filesystem selection"></div>
+                </div>
+                <div id="selection-canvas-pane" class="selection-canvas-pane hidden">
+                  <div class="canvas-controls" role="group" aria-label="Selection canvas controls">
+                    <button id="selection-zoom-out" type="button" aria-label="Zoom out">−</button>
+                    <button id="selection-zoom-reset" type="button" aria-label="Reset zoom">100%</button>
+                    <button id="selection-zoom-in" type="button" aria-label="Zoom in">+</button>
+                  </div>
+                  <div id="selection-canvas-stage" class="canvas-stage">
+                    <div id="selection-canvas-content" class="canvas-tree selection-canvas-content" role="tree" aria-label="Filesystem selection canvas"></div>
+                  </div>
+                </div>
+              </section>
             </aside>
           </section>
 
@@ -96,7 +143,7 @@
                 <ul id="abstraction-map-list" class="abstraction-list"></ul>
               </section>
             </div>
-            <div class="placeholder-note"><span>i</span> Sample content only — abstraction management is not available yet.</div>
+            <div class="placeholder-note"><span>i</span> Sample entries are placeholders; filesystem selections added during this session appear in these lists and are held in memory only.</div>
           </section>
 
           <section id="map-mode" class="mode-content placeholder-view map-placeholder hidden" aria-label="Map hierarchy">
@@ -141,6 +188,10 @@
                 <input id="connections-preview-details" type="checkbox" />
                 <span>Preview in Details</span>
               </label>
+              <div class="hierarchy-search connections-search" role="search" aria-label="Search connections hierarchy">
+                <input id="connections-search-input" type="search" placeholder="Search selected node" aria-label="Search selected abstraction and children" />
+                <button id="connections-search-refresh" class="hierarchy-search-refresh" type="button" aria-label="Refresh connections search root" title="Refresh search root">Refresh</button>
+              </div>
             </div>
             <div id="connections-canvas" class="connections-canvas">
               <div class="canvas-controls" role="group" aria-label="Connections canvas controls">

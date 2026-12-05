@@ -1,8 +1,9 @@
 import type { DetailsPanel } from "../../shared/details-panel";
 import { renderHierarchyViews, type HierarchyNode } from "../../shared/hierarchy-view";
+import { attachHierarchySearch } from "../../shared/hierarchy-search";
 import type { AbstractionRecord } from "../../shared/types";
 import { abstractionConnections, abstractions } from "../abstractions/data";
-import { createAbstractionDetails } from "../abstractions";
+import { createAbstractionDetails, truncateAbstractionListText } from "../abstractions";
 
 interface MapReference {
   id: string;
@@ -34,6 +35,20 @@ const mapSelector = document.querySelector<HTMLElement>("#map-selection-list")!;
 const mapSelectorTrigger = document.querySelector<HTMLButtonElement>("#map-selector-trigger")!;
 const mapSelectorName = document.querySelector<HTMLElement>("#map-selector-name")!;
 const mapSelectorOptions = document.querySelector<HTMLElement>("#map-selector-options")!;
+const mapSearchInput = document.querySelector<HTMLInputElement>("#map-search-input")!;
+const mapSearchRefresh = document.querySelector<HTMLButtonElement>("#map-search-refresh")!;
+let selectedMapNodeId: string | null = "workspace";
+
+const mapSearch = attachHierarchySearch({
+  input: mapSearchInput,
+  refreshButton: mapSearchRefresh,
+  containers: [mapCanvasContent, mapTreeContent],
+  getSelectedRootId: () => selectedMapNodeId,
+  getChildIds: (id) => abstractionConnections
+    .filter((connection) => connection.parentId === id)
+    .map((connection) => connection.childId),
+  getName: (id) => abstractions.find((abstraction) => abstraction.id === id)?.detail.name ?? null,
+});
 
 function setDropdownOpen(open: boolean): void {
   mapSelectorOptions.hidden = !open;
@@ -76,9 +91,10 @@ function renderMapHierarchy(
 ): void {
   mapName.textContent = map.name;
   renderHierarchyViews(mapCanvasContent, mapTreeContent, createMapRoot(map), (node) => {
+    selectedMapNodeId = node.id;
     details.show(createAbstractionDetails(getAbstraction(node.id)));
     if (abstractions.some((abstraction) => abstraction.id === node.id)) onSelectAbstraction(node.id);
-  });
+  }, selectedMapNodeId, undefined, mapSearch.updateRenderedHighlights);
 }
 
 function selectMap(map: MapReference, details: DetailsPanel, onSelectAbstraction: (id: string) => void): void {
@@ -100,6 +116,7 @@ function selectMap(map: MapReference, details: DetailsPanel, onSelectAbstraction
   mapSelectorTrigger.dataset.mapId = map.id;
   mapSelectorTrigger.setAttribute("aria-label", `Select map ${map.name}`);
   mapSelectorName.textContent = map.name;
+  selectedMapNodeId = map.collectionId;
   setDropdownOpen(false);
   renderMapHierarchy(map, details, onSelectAbstraction);
 
@@ -132,9 +149,12 @@ function createMapReference(
   button.setAttribute("aria-label", `Select map ${map.name}`);
 
   const name = document.createElement("span");
-  name.textContent = map.name;
+  name.textContent = truncateAbstractionListText(map.name);
+  name.title = map.name;
   const reference = document.createElement("small");
-  reference.textContent = `Collection: ${map.name}`;
+  const referenceText = `Collection: ${map.name}`;
+  reference.textContent = truncateAbstractionListText(referenceText);
+  reference.title = referenceText;
   button.append(name, reference);
   button.addEventListener("click", () => selectMap(map, details, onSelectAbstraction));
   listItem.append(button);

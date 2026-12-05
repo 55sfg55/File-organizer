@@ -6,7 +6,7 @@ interface CanvasNavigationOptions {
   zoomReset: HTMLButtonElement;
 }
 
-const MIN_ZOOM = 0.5;
+const MIN_ZOOM = 0.10;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.1;
 
@@ -51,7 +51,7 @@ export function attachCanvasNavigation({
   let panStart: { x: number; y: number; left: number; top: number } | null = null;
   stage.addEventListener("pointerdown", (event) => {
     const target = event.target;
-    if (target instanceof Element && target.closest("button, .hierarchy-node-card")) return;
+    if (target instanceof Element && target.closest("button, input, select, textarea, .hierarchy-node-card, .selection-tree-row")) return;
 
     panStart = {
       x: event.clientX,

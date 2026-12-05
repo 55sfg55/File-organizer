@@ -1,5 +1,6 @@
 import type { DetailsPanel } from "../../shared/details-panel";
 import { renderHierarchyViews, type HierarchyMultiParentLayout, type HierarchyNode } from "../../shared/hierarchy-view";
+import { attachHierarchySearch } from "../../shared/hierarchy-search";
 import type { AbstractionRecord, TreeView } from "../../shared/types";
 import { createAbstractionDetails } from "./index";
 import { abstractionConnections, abstractions } from "./data";
@@ -13,6 +14,8 @@ const drawer = document.querySelector<HTMLElement>("#connections-drawer")!;
 const drawerToggle = document.querySelector<HTMLButtonElement>("#connections-tab")!;
 const drawerContent = document.querySelector<HTMLElement>("#connections-content")!;
 const previewDetails = document.querySelector<HTMLInputElement>("#connections-preview-details")!;
+const searchInput = document.querySelector<HTMLInputElement>("#connections-search-input")!;
+const searchRefresh = document.querySelector<HTMLButtonElement>("#connections-search-refresh")!;
 
 function getAbstraction(id: string): AbstractionRecord {
   const record = abstractions.find((abstraction) => abstraction.id === id);
@@ -68,6 +71,16 @@ export function initializeAbstractionConnections(
   activateAbstraction: (id: string) => void,
 ): (id: string) => void {
   let selectedAbstractionId: string | null = null;
+  const hierarchySearch = attachHierarchySearch({
+    input: searchInput,
+    refreshButton: searchRefresh,
+    containers: [canvasContent, treeContent],
+    getSelectedRootId: () => selectedAbstractionId,
+    getChildIds: (id) => abstractionConnections
+      .filter((connection) => connection.parentId === id)
+      .map((connection) => connection.childId),
+    getName: (id) => abstractions.find((abstraction) => abstraction.id === id)?.detail.name ?? null,
+  });
   const showSelectedAbstraction = (id: string): void => {
     selectedAbstractionId = id;
     const root = createFocusedHierarchy(id);
@@ -86,6 +99,7 @@ export function initializeAbstractionConnections(
       (node) => {
         if (abstractions.some((abstraction) => abstraction.id === node.id)) activateAbstraction(node.id);
       },
+      hierarchySearch.updateRenderedHighlights,
     );
   };
 

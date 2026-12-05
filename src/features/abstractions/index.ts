@@ -1,5 +1,5 @@
 import type { DetailsPanel, ItemDetails } from "../../shared/details-panel";
-import type { AbstractionRecord, AbstractionType } from "../../shared/types";
+import type { AbstractionConnection, AbstractionRecord, AbstractionType } from "../../shared/types";
 import { abstractionConnections, abstractions, mapCollectionIds } from "./data";
 
 const placeholderDates = {
@@ -23,6 +23,62 @@ const listByType: Record<AbstractionType, HTMLElement> = {
   Folder: document.querySelector<HTMLElement>("#abstraction-folders")!,
   File: document.querySelector<HTMLElement>("#abstraction-files")!,
 };
+const maxAbstractionListTextLength = 24;
+
+let selectAbstractionCallback: ((id: string) => void) | null = null;
+
+export function truncateAbstractionListText(text: string): string {
+  return text.length > maxAbstractionListTextLength
+    ? `${text.slice(0, maxAbstractionListTextLength - 3)}...`
+    : text;
+}
+
+export function addAbstractionsToLibrary(
+  records: AbstractionRecord[],
+  connections: AbstractionConnection[],
+): { records: number; connections: number } {
+  const selectAbstraction = selectAbstractionCallback;
+  if (!selectAbstraction) throw new Error("Abstraction library is not initialized");
+
+  const knownRecordIds = new Set(abstractions.map((record) => record.id));
+  const inputRecordIds = new Set<string>();
+  for (const record of records) {
+    if (inputRecordIds.has(record.id)) throw new Error(`Duplicate abstraction ID: ${record.id}`);
+    inputRecordIds.add(record.id);
+  }
+  const newRecords = records.filter((record) => !knownRecordIds.has(record.id));
+  const availableRecordIds = new Set([...knownRecordIds, ...newRecords.map((record) => record.id)]);
+
+  const knownConnectionIds = new Map(abstractionConnections.map((connection) => [connection.id, connection]));
+  const knownConnectionPairs = new Set(
+    abstractionConnections.map((connection) => `${connection.parentId}\0${connection.childId}`),
+  );
+  const inputConnectionIds = new Set<string>();
+  const newConnections: AbstractionConnection[] = [];
+  for (const connection of connections) {
+    if (inputConnectionIds.has(connection.id)) throw new Error(`Duplicate connection ID: ${connection.id}`);
+    inputConnectionIds.add(connection.id);
+    if (!availableRecordIds.has(connection.parentId) || !availableRecordIds.has(connection.childId)) {
+      throw new Error(`Connection ${connection.id} references an unknown abstraction`);
+    }
+
+    const existing = knownConnectionIds.get(connection.id);
+    if (existing && (existing.parentId !== connection.parentId || existing.childId !== connection.childId)) {
+      throw new Error(`Connection ID is already in use: ${connection.id}`);
+    }
+    const pair = `${connection.parentId}\0${connection.childId}`;
+    if (knownConnectionPairs.has(pair)) continue;
+    knownConnectionPairs.add(pair);
+    newConnections.push(connection);
+  }
+
+  abstractions.push(...newRecords);
+  abstractionConnections.push(...newConnections);
+  for (const record of [...newRecords].reverse()) {
+    listByType[record.detail.type].prepend(createAbstractionButton(record, selectAbstraction));
+  }
+  return { records: newRecords.length, connections: newConnections.length };
+}
 
 export function createAbstractionDetails(record: AbstractionRecord): ItemDetails {
   const { detail } = record;
@@ -76,9 +132,12 @@ function createAbstractionButton(
   button.addEventListener("click", () => selectAbstraction(record.id));
 
   const name = document.createElement("span");
-  name.textContent = detail.name;
+  name.textContent = truncateAbstractionListText(detail.name);
+  name.title = detail.name;
   const summary = document.createElement("small");
-  summary.textContent = detail.description ?? detail.originalLocation ?? detail.type;
+  const summaryText = detail.description ?? detail.originalLocation ?? detail.type;
+  summary.textContent = truncateAbstractionListText(summaryText);
+  summary.title = summaryText;
   button.append(name, summary);
   listItem.append(button);
   return listItem;
@@ -106,6 +165,7 @@ export function initializeAbstractions(
     details.show(createAbstractionDetails(record));
     onSelectAbstraction(id);
   };
+  selectAbstractionCallback = selectAbstraction;
 
   for (const record of abstractions) {
     listByType[record.detail.type].append(createAbstractionButton(record, selectAbstraction));

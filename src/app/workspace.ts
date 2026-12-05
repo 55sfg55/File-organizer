@@ -20,15 +20,17 @@ const mapTree = document.querySelector<HTMLElement>("#map-tree")!;
 const modeTitle = document.querySelector<HTMLElement>("#mode-title")!;
 
 function setMode(mode: WorkspaceMode): void {
+  const isSelectionWorkspace = mode === "explorer" && explorerMode.classList.contains("selection-mode");
   explorerMode.classList.toggle("hidden", mode !== "explorer");
   abstractionsMode.classList.toggle("hidden", mode !== "abstractions");
   mapMode.classList.toggle("hidden", mode !== "map");
-  selectButton.classList.toggle("hidden", mode !== "explorer");
-  viewSwitch.classList.toggle("hidden", mode === "abstractions");
+  selectButton.classList.toggle("hidden", mode !== "explorer" || isSelectionWorkspace);
+  viewSwitch.classList.toggle("hidden", mode === "abstractions" || isSelectionWorkspace);
   mapActions.classList.toggle("hidden", mode !== "map");
-  modeTitle.textContent = mode === "explorer"
-    ? "Filesystem explorer"
-    : mode === "abstractions" ? "Abstractions" : "Map view";
+  if (isSelectionWorkspace) modeTitle.textContent = "Select folders and files to convert";
+  else if (mode === "explorer") modeTitle.textContent = "Filesystem explorer";
+  else if (mode === "abstractions") modeTitle.textContent = "Abstractions";
+  else modeTitle.textContent = "Map view";
 
   document.querySelectorAll<HTMLButtonElement>(".mode-tab").forEach((button) => {
     const isActive = button.dataset.mode === mode;
@@ -58,7 +60,7 @@ export function initializeWorkspace(): void {
     if (!showSelectedAbstraction) throw new Error("Connections panel is not initialized");
     showSelectedAbstraction(id);
   };
-  initializeFilesystem(details);
+  initializeFilesystem(details, () => setMode("explorer"));
   const selectAbstraction = initializeAbstractions(details, focusAbstractionConnections);
   showSelectedAbstraction = initializeAbstractionConnections(details, selectAbstraction);
   initializeMapView(details, focusAbstractionConnections);
@@ -69,6 +71,13 @@ export function initializeWorkspace(): void {
     zoomIn: document.querySelector<HTMLButtonElement>("#filesystem-zoom-in")!,
     zoomOut: document.querySelector<HTMLButtonElement>("#filesystem-zoom-out")!,
     zoomReset: document.querySelector<HTMLButtonElement>("#filesystem-zoom-reset")!,
+  });
+  attachCanvasNavigation({
+    stage: document.querySelector<HTMLElement>("#selection-canvas-stage")!,
+    content: document.querySelector<HTMLElement>("#selection-canvas-content")!,
+    zoomIn: document.querySelector<HTMLButtonElement>("#selection-zoom-in")!,
+    zoomOut: document.querySelector<HTMLButtonElement>("#selection-zoom-out")!,
+    zoomReset: document.querySelector<HTMLButtonElement>("#selection-zoom-reset")!,
   });
   attachCanvasNavigation({
     stage: document.querySelector<HTMLElement>("#map-canvas-stage")!,
