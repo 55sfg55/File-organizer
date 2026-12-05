@@ -27,10 +27,14 @@
           <button class="view-option active" type="button" data-view="canvas" aria-pressed="true">Canvas tree</button>
           <button class="view-option" type="button" data-view="regular" aria-pressed="false">Regular tree</button>
         </div>
-        <div id="map-actions" class="map-actions hidden">
-          <button class="secondary-button" type="button" disabled>Create map</button>
-          <button class="secondary-button" type="button" disabled>Load</button>
-          <button class="secondary-button" type="button" disabled>Save</button>
+        <div id="map-actions" class="map-actions hidden" aria-label="Select map">
+          <div id="map-selection-list" class="map-selector">
+            <button id="map-selector-trigger" class="abstraction-item map-reference map-selector-trigger" type="button" data-map-id="workspace" aria-label="Select map My workspace" aria-haspopup="listbox" aria-expanded="false" aria-controls="map-selector-options">
+              <span id="map-selector-name">My workspace</span>
+              <small>Collection reference</small>
+            </button>
+            <ul id="map-selector-options" class="map-selector-options" role="listbox" aria-label="Available maps" hidden></ul>
+          </div>
         </div>
       </section>
 
@@ -72,47 +76,24 @@
             <div class="placeholder-heading">
               <p class="eyebrow">Abstraction library</p>
               <h2>Everything you save, in one place</h2>
-              <p>A growing library of collections, folders, and files. Collections can contain anything; folder and file abstractions retain their original filesystem structure.</p>
+              <p>A growing library of collections, folders, files, and maps. Collections can contain anything; folder and file abstractions retain their original filesystem structure, while maps reference collections.</p>
             </div>
             <div class="abstraction-lists">
               <section class="abstraction-list-panel">
                 <h3>Collections</h3>
-                <ul class="abstraction-list">
-                  <li><button class="abstraction-item" type="button" data-name="Reference library" data-type="Collection" data-description="Inspiration and resources"><span>Reference library</span><small>Inspiration and resources</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Weekend reading" data-type="Collection" data-description="Articles and saved links"><span>Weekend reading</span><small>Articles and saved links</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Recipes to try" data-type="Collection" data-description="Ideas from anywhere"><span>Recipes to try</span><small>Ideas from anywhere</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Gift ideas" data-type="Collection" data-description="Things to remember"><span>Gift ideas</span><small>Things to remember</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Project backlog" data-type="Collection" data-description="Work to revisit"><span>Project backlog</span><small>Work to revisit</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Learn next" data-type="Collection" data-description="Topics and resources"><span>Learn next</span><small>Topics and resources</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Home ideas" data-type="Collection" data-description="Plans and inspiration"><span>Home ideas</span><small>Plans and inspiration</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Watch later" data-type="Collection" data-description="Videos and films"><span>Watch later</span><small>Videos and films</small></button></li>
-                </ul>
+                <ul id="abstraction-collections" class="abstraction-list"></ul>
               </section>
               <section class="abstraction-list-panel">
                 <h3>Folders</h3>
-                <ul class="abstraction-list">
-                  <li><button class="abstraction-item" type="button" data-name="Projects" data-type="Folder" data-location="/Documents/Projects"><span>Projects</span><small>/Documents/Projects</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Camera uploads" data-type="Folder" data-location="/Pictures/Camera uploads"><span>Camera uploads</span><small>/Pictures/Camera uploads</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Audio projects" data-type="Folder" data-location="/Music/Projects"><span>Audio projects</span><small>/Music/Projects</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Archive" data-type="Folder" data-location="/Archive"><span>Archive</span><small>/Archive</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Finance" data-type="Folder" data-location="/Documents/Finance"><span>Finance</span><small>/Documents/Finance</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Work notes" data-type="Folder" data-location="/Work/Notes"><span>Work notes</span><small>/Work/Notes</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Travel" data-type="Folder" data-location="/Documents/Travel"><span>Travel</span><small>/Documents/Travel</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Downloads" data-type="Folder" data-location="/Downloads"><span>Downloads</span><small>/Downloads</small></button></li>
-                </ul>
+                <ul id="abstraction-folders" class="abstraction-list"></ul>
               </section>
               <section class="abstraction-list-panel">
                 <h3>Files</h3>
-                <ul class="abstraction-list">
-                  <li><button class="abstraction-item" type="button" data-name="Product brief.pdf" data-type="File" data-location="/Documents/Projects"><span>Product brief.pdf</span><small>/Documents/Projects</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Trip itinerary.docx" data-type="File" data-location="/Documents/Travel"><span>Trip itinerary.docx</span><small>/Documents/Travel</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Meeting notes.md" data-type="File" data-location="/Work/Notes"><span>Meeting notes.md</span><small>/Work/Notes</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Budget.xlsx" data-type="File" data-location="/Documents/Finance"><span>Budget.xlsx</span><small>/Documents/Finance</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Brand mark.svg" data-type="File" data-location="/Documents/Projects"><span>Brand mark.svg</span><small>/Documents/Projects</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Reading list.txt" data-type="File" data-location="/Documents"><span>Reading list.txt</span><small>/Documents</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Invoice.pdf" data-type="File" data-location="/Documents/Finance"><span>Invoice.pdf</span><small>/Documents/Finance</small></button></li>
-                  <li><button class="abstraction-item" type="button" data-name="Presentation.pptx" data-type="File" data-location="/Work/Projects"><span>Presentation.pptx</span><small>/Work/Projects</small></button></li>
-                </ul>
+                <ul id="abstraction-files" class="abstraction-list"></ul>
+              </section>
+              <section class="abstraction-list-panel">
+                <h3>Maps</h3>
+                <ul id="abstraction-map-list" class="abstraction-list"></ul>
               </section>
             </div>
             <div class="placeholder-note"><span>i</span> Sample content only — abstraction management is not available yet.</div>
@@ -120,9 +101,9 @@
 
           <section id="map-mode" class="mode-content placeholder-view map-placeholder hidden" aria-label="Map hierarchy">
             <div class="placeholder-heading">
-              <p class="eyebrow">Abstraction map</p>
-              <h2>Build a hierarchy from your abstractions</h2>
-              <p>Create, load, and save maps made up of collections, folders, and files.</p>
+              <p class="eyebrow">Map hierarchy</p>
+              <h2 id="map-name">My workspace</h2>
+              <p>Select a collection-backed map from the toolbar to view its hierarchy.</p>
             </div>
             <div id="map-canvas" class="hierarchy-canvas hidden">
               <div class="canvas-controls" role="group" aria-label="Map canvas controls">
@@ -137,11 +118,48 @@
             <div id="map-tree" class="map-tree hidden">
               <div id="map-tree-content" class="hierarchy-tree"></div>
             </div>
-            <div class="placeholder-note"><span>i</span> Sample hierarchy only — map creation and saving are not available yet.</div>
           </section>
         </div>
 
+        <aside id="connections-drawer" class="details-drawer collapsed">
+          <div id="connections-resizer" class="drawer-resizer" role="separator" aria-orientation="vertical" aria-label="Resize Connections panel" aria-valuemin="260" aria-valuemax="600" aria-valuenow="360" tabindex="0"></div>
+          <button id="connections-tab" class="details-tab" type="button" aria-expanded="false" aria-controls="connections-content">
+            <span class="details-tab-label">Connections</span>
+          </button>
+          <section id="connections-content" class="details-content connections-content" aria-label="Abstraction connections" hidden>
+            <div class="details-heading">
+              <p class="eyebrow">Saved relationships</p>
+              <h2>Connections</h2>
+            </div>
+            <p class="connections-note">Selecting an abstraction loads its parent and lets you expand its children. These are explicit abstraction relationships, not filesystem paths.</p>
+            <div class="connections-toolbar">
+              <div id="connections-view-switch" class="view-switch connections-view-switch" role="group" aria-label="Connections view">
+                <button class="connections-view-option active" type="button" data-connections-view="canvas" aria-pressed="true">Canvas</button>
+                <button class="connections-view-option" type="button" data-connections-view="regular" aria-pressed="false">Regular</button>
+              </div>
+              <label class="connections-preview-control" title="Preview without changing the global abstraction selection">
+                <input id="connections-preview-details" type="checkbox" />
+                <span>Preview in Details</span>
+              </label>
+            </div>
+            <div id="connections-canvas" class="connections-canvas">
+              <div class="canvas-controls" role="group" aria-label="Connections canvas controls">
+                <button id="connections-zoom-out" type="button" aria-label="Zoom out">−</button>
+                <button id="connections-zoom-reset" type="button" aria-label="Reset zoom">100%</button>
+                <button id="connections-zoom-in" type="button" aria-label="Zoom in">+</button>
+              </div>
+              <div id="connections-canvas-stage" class="canvas-stage">
+                <div id="connections-canvas-content" class="canvas-tree"></div>
+              </div>
+            </div>
+            <div id="connections-tree" class="connections-tree hidden">
+              <div id="connections-tree-content" class="hierarchy-tree"></div>
+            </div>
+          </section>
+        </aside>
+
         <aside id="details-drawer" class="details-drawer collapsed">
+          <div id="details-resizer" class="drawer-resizer" role="separator" aria-orientation="vertical" aria-label="Resize Details panel" aria-valuemin="260" aria-valuemax="600" aria-valuenow="360" tabindex="0"></div>
           <button id="details-tab" class="details-tab" type="button" aria-expanded="false" aria-controls="details-content">
             <span class="details-tab-label">Details</span>
           </button>

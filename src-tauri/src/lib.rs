@@ -1,6 +1,7 @@
 use serde::Serialize;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 #[derive(Serialize)]
 pub struct TreeEntry {
@@ -16,7 +17,8 @@ pub struct FileSummary {
     path: String,
     extension: String,
     size: u64,
-    modified: Option<String>,
+    created: Option<u64>,
+    modified: Option<u64>,
     kind: String,
 }
 
@@ -87,9 +89,16 @@ fn get_file_summary(path: String) -> Result<FileSummary, String> {
         "Other".to_string()
     };
 
-    let modified = metadata.modified().ok().and_then(|time| {
-        time.elapsed().ok().map(|_| "Available".to_string())
-    });
+    let modified = metadata
+        .modified()
+        .ok()
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+        .and_then(|duration| u64::try_from(duration.as_millis()).ok());
+    let created = metadata
+        .created()
+        .ok()
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+        .and_then(|duration| u64::try_from(duration.as_millis()).ok());
 
     Ok(FileSummary {
         name: Path::new(&path)
@@ -99,6 +108,7 @@ fn get_file_summary(path: String) -> Result<FileSummary, String> {
         path: path.to_string_lossy().into_owned(),
         extension,
         size: metadata.len(),
+        created,
         modified,
         kind,
     })

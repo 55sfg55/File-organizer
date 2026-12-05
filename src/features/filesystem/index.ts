@@ -17,6 +17,12 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
+function formatDate(timestamp: number | null): string {
+  if (timestamp === null) return "Unavailable";
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? "Unavailable" : date.toLocaleString();
+}
+
 async function showSummary(entry: TreeEntry, details: DetailsPanel): Promise<void> {
   const summary = await invoke<FileSummary>("get_file_summary", { path: entry.path });
   details.show({
@@ -28,7 +34,8 @@ async function showSummary(entry: TreeEntry, details: DetailsPanel): Promise<voi
       { label: "Location", value: summary.path },
       { label: "Size", value: entry.is_dir ? "—" : formatSize(summary.size) },
       { label: "Kind", value: summary.kind },
-      { label: "Modified", value: summary.modified ?? "Unknown" },
+      { label: "Created", value: formatDate(summary.created) },
+      { label: "Modified", value: formatDate(summary.modified) },
     ],
   });
 }

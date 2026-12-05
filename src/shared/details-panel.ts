@@ -13,6 +13,8 @@ export interface ItemDetails {
 
 export interface DetailsPanel {
   show: (details: ItemDetails) => void;
+  showTemporary: (details: ItemDetails) => void;
+  restore: () => void;
   clear: () => void;
 }
 
@@ -23,6 +25,7 @@ export function initializeDetailsPanel(): DetailsPanel {
   const empty = document.querySelector<HTMLElement>("#details-empty")!;
   const selected = document.querySelector<HTMLElement>("#details-data")!;
   const properties = document.querySelector<HTMLElement>("#details-properties")!;
+  let currentDetails: ItemDetails | null = null;
 
   const setExpanded = (expanded: boolean): void => {
     drawer.classList.toggle("expanded", expanded);
@@ -35,13 +38,7 @@ export function initializeDetailsPanel(): DetailsPanel {
     setExpanded(!drawer.classList.contains("expanded"));
   });
 
-  const clear = (): void => {
-    selected.classList.add("hidden");
-    empty.classList.remove("hidden");
-    properties.replaceChildren();
-  };
-
-  const show = (details: ItemDetails): void => {
+  const render = (details: ItemDetails): void => {
     document.querySelector<HTMLElement>("#details-name")!.textContent = details.name;
     document.querySelector<HTMLElement>("#details-type")!.textContent = details.type;
     document.querySelector<HTMLElement>("#details-subtitle")!.textContent = details.subtitle ?? "";
@@ -58,9 +55,25 @@ export function initializeDetailsPanel(): DetailsPanel {
 
     empty.classList.add("hidden");
     selected.classList.remove("hidden");
-    setExpanded(true);
+  };
+
+  const clear = (): void => {
+    currentDetails = null;
+    selected.classList.add("hidden");
+    empty.classList.remove("hidden");
+    properties.replaceChildren();
+  };
+
+  const show = (details: ItemDetails): void => {
+    currentDetails = details;
+    render(details);
+  };
+
+  const restore = (): void => {
+    if (currentDetails) render(currentDetails);
+    else clear();
   };
 
   setExpanded(false);
-  return { show, clear };
+  return { show, showTemporary: render, restore, clear };
 }

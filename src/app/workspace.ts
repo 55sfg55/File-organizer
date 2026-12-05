@@ -1,7 +1,9 @@
 import { attachCanvasNavigation } from "../shared/canvas-navigation";
+import { attachDrawerResize } from "../shared/drawer-resize";
 import { initializeDetailsPanel } from "../shared/details-panel";
 import type { TreeView, WorkspaceMode } from "../shared/types";
 import { initializeAbstractions } from "../features/abstractions";
+import { initializeAbstractionConnections } from "../features/abstractions/connections";
 import { initializeFilesystem } from "../features/filesystem";
 import { initializeMapView } from "../features/map";
 
@@ -51,9 +53,15 @@ function setView(view: TreeView): void {
 
 export function initializeWorkspace(): void {
   const details = initializeDetailsPanel();
+  let showSelectedAbstraction: ((id: string) => void) | null = null;
+  const focusAbstractionConnections = (id: string): void => {
+    if (!showSelectedAbstraction) throw new Error("Connections panel is not initialized");
+    showSelectedAbstraction(id);
+  };
   initializeFilesystem(details);
-  initializeAbstractions(details);
-  initializeMapView(details);
+  const selectAbstraction = initializeAbstractions(details, focusAbstractionConnections);
+  showSelectedAbstraction = initializeAbstractionConnections(details, selectAbstraction);
+  initializeMapView(details, focusAbstractionConnections);
 
   attachCanvasNavigation({
     stage: document.querySelector<HTMLElement>("#canvas-stage")!,
@@ -69,7 +77,21 @@ export function initializeWorkspace(): void {
     zoomOut: document.querySelector<HTMLButtonElement>("#map-zoom-out")!,
     zoomReset: document.querySelector<HTMLButtonElement>("#map-zoom-reset")!,
   });
-
+  attachCanvasNavigation({
+    stage: document.querySelector<HTMLElement>("#connections-canvas-stage")!,
+    content: document.querySelector<HTMLElement>("#connections-canvas-content")!,
+    zoomIn: document.querySelector<HTMLButtonElement>("#connections-zoom-in")!,
+    zoomOut: document.querySelector<HTMLButtonElement>("#connections-zoom-out")!,
+    zoomReset: document.querySelector<HTMLButtonElement>("#connections-zoom-reset")!,
+  });
+  attachDrawerResize(
+    document.querySelector<HTMLElement>("#connections-drawer")!,
+    document.querySelector<HTMLElement>("#connections-resizer")!,
+  );
+  attachDrawerResize(
+    document.querySelector<HTMLElement>("#details-drawer")!,
+    document.querySelector<HTMLElement>("#details-resizer")!,
+  );
   document.querySelectorAll<HTMLButtonElement>(".mode-tab").forEach((button) => {
     button.addEventListener("click", () => {
       const mode = button.dataset.mode;

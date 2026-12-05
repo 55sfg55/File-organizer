@@ -11,19 +11,31 @@ export interface HierarchyNode {
   error?: string;
 }
 
+export interface HierarchyMultiParentLayout {
+  parents: HierarchyNode[];
+  child: HierarchyNode;
+}
+
 type SelectHandler = (node: HierarchyNode) => void;
 
 export function renderHierarchyViews(
   canvasRoot: HTMLElement,
   treeRoot: HTMLElement,
-  root: HierarchyNode,
+  root: HierarchyNode | HierarchyMultiParentLayout,
   onSelect?: SelectHandler,
+  initialSelectedId: string | null = null,
+  onDoubleSelect?: SelectHandler,
 ): void {
-  let selectedId: string | null = null;
+  let selectedId = initialSelectedId;
 
   const render = (): void => {
-    canvasRoot.replaceChildren(createCanvasNode(root));
-    treeRoot.replaceChildren(createTreeNode(root));
+    if (isMultiParentLayout(root)) {
+      canvasRoot.replaceChildren(createMultiParentCanvas(root));
+      treeRoot.replaceChildren(createMultiParentTree(root));
+    } else {
+      canvasRoot.replaceChildren(createCanvasNode(root));
+      treeRoot.replaceChildren(createTreeNode(root));
+    }
     selectRenderedNode(selectedId);
   };
 
@@ -82,6 +94,7 @@ export function renderHierarchyViews(
     selectButton.className = "hierarchy-node-select";
     selectButton.setAttribute("aria-label", `Select ${node.name}`);
     selectButton.addEventListener("click", () => select(node));
+    selectButton.addEventListener("dblclick", () => onDoubleSelect?.(node));
 
     const icon = document.createElement("span");
     icon.className = "hierarchy-node-icon";
@@ -152,6 +165,7 @@ export function renderHierarchyViews(
     selectButton.className = "hierarchy-tree-select";
     selectButton.setAttribute("aria-label", `Select ${node.name}`);
     selectButton.addEventListener("click", () => select(node));
+    selectButton.addEventListener("dblclick", () => onDoubleSelect?.(node));
 
     const icon = document.createElement("span");
     icon.className = "hierarchy-node-icon";
@@ -177,6 +191,36 @@ export function renderHierarchyViews(
     return branch;
   }
 
+  function createMultiParentCanvas(layout: HierarchyMultiParentLayout): HTMLElement {
+    const container = document.createElement("div");
+    container.className = "hierarchy-multi-parent-canvas";
+
+    const parents = document.createElement("div");
+    parents.className = "hierarchy-multi-parent-canvas-parents";
+    layout.parents.forEach((parent) => parents.append(createCanvasNode(parent)));
+
+    const child = document.createElement("div");
+    child.className = "hierarchy-multi-parent-canvas-child";
+    child.append(createCanvasNode(layout.child));
+    container.append(parents, child);
+    return container;
+  }
+
+  function createMultiParentTree(layout: HierarchyMultiParentLayout): HTMLElement {
+    const container = document.createElement("div");
+    container.className = "hierarchy-multi-parent-tree";
+
+    const parents = document.createElement("div");
+    parents.className = "hierarchy-multi-parent-tree-parents";
+    layout.parents.forEach((parent) => parents.append(createTreeNode(parent)));
+
+    const child = document.createElement("div");
+    child.className = "hierarchy-multi-parent-tree-child";
+    child.append(createTreeNode(layout.child));
+    container.append(parents, child);
+    return container;
+  }
+
   function appendChildren<T extends HTMLElement>(
     container: HTMLElement,
     node: HierarchyNode,
@@ -196,8 +240,12 @@ export function renderHierarchyViews(
   render();
 }
 
+function isMultiParentLayout(root: HierarchyNode | HierarchyMultiParentLayout): root is HierarchyMultiParentLayout {
+  return "parents" in root;
+}
+
 function canExpand(node: HierarchyNode): boolean {
-  return node.type !== "file" && (node.children !== undefined || node.loadChildren !== undefined);
+  return node.children !== undefined || node.loadChildren !== undefined;
 }
 
 function isExpanded(node: HierarchyNode): boolean {

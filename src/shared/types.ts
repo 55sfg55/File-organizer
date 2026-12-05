@@ -10,8 +10,29 @@ export interface FileSummary {
   path: string;
   extension: string;
   size: number;
-  modified: string | null;
+  created: number | null;
+  modified: number | null;
   kind: string;
+}
+
+export type AbstractionType = "Collection" | "Folder" | "File";
+
+export interface AbstractionDetail {
+  name: string;
+  type: AbstractionType;
+  description?: string;
+  originalLocation?: string;
+}
+
+export interface AbstractionRecord {
+  id: string;
+  detail: AbstractionDetail;
+}
+
+export interface AbstractionConnection {
+  id: string;
+  parentId: string;
+  childId: string;
 }
 
 export type WorkspaceMode = "explorer" | "abstractions" | "map";
