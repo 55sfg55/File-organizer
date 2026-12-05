@@ -18,6 +18,7 @@ The filesystem explorer is connected to Tauri commands. Abstractions and maps cu
 
 ## Development
 
-- `npm run dev:web` starts the Vite frontend.
-- `npm run dev` starts the Tauri desktop app.
-- `npm run build` type-checks and builds the frontend.
+- `npm run tauri dev:web` starts the Vite frontend.
+- `npm run tauri dev` starts the Tauri desktop app.
+- `npm run tauri build` type-checks and builds the frontend.
+- `cargo tauri build` builds the app.

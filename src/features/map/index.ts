@@ -169,7 +169,7 @@ export function initializeMapView(
   onSelectAbstraction: (id: string) => void,
 ): void {
   mapSelectorTrigger.addEventListener("click", () => {
-    setDropdownOpen(mapSelectorOptions.hidden);
+    setDropdownOpen(Boolean(mapSelectorOptions.hidden));
   });
   mapSelector.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key === "Escape") {
